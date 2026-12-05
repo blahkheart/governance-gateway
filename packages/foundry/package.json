@@ -17,6 +17,7 @@
     "postinstall": "shx cp -n .env.example .env",
     "lint": "make lint",
     "test": "forge test",
+    "test:fork": "forge test --match-path 'test/fork/**' -vv",
     "verify": "node scripts-js/verify.js"
   },
   "dependencies": {

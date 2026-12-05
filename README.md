@@ -20,6 +20,35 @@
 
 ![Debug Contracts tab](https://github.com/scaffold-eth/scaffold-eth-2/assets/55535804/b237af0c-5027-4849-a5c1-2e31495cccb1)
 
+## Unlock DAO on Base: fork tests
+
+Foundry fork tests against the live Unlock Protocol DAO contracts on Base mainnet, pinned to a past block.
+
+| Contract | Base address | Source |
+| --- | --- | --- |
+| UPGovernor (proxy) | `0x65bA0624403Fc5Ca2b20479e9F626eD4D78E0aD9` | [`unlock` networks config](https://github.com/unlock-protocol/unlock/blob/master/packages/networks/src/networks/base.ts) (`dao.governor`) |
+| UPToken (proxy) | `0xaC27fa800955849d6D17cC8952Ba9dD6EAA66187` | `governor.token()` |
+| UPTimelock (proxy) | `0xB34567C4cA697b39F72e1a8478f285329A98ed1b` | `governor.timelock()` |
+
+- **Pinned block:** `59712122` (2026-11-20 00:00:00 UTC). Forge caches the forked state.
+- **RPC:** set `BASE_RPC_URL` in `packages/foundry/.env` to an archive-capable Base endpoint. If it isn't set, the tests fall back to the public `https://mainnet.base.org` (rate limited).
+- **Contract sources** for reference: [`unlock/smart-contracts/contracts/tokens/UP`](https://github.com/unlock-protocol/unlock/tree/master/smart-contracts/contracts/tokens/UP) (MIT). The deployed timelock is OZ v4 `TimelockController` (admin role: `TIMELOCK_ADMIN_ROLE`).
+
+```bash
+yarn test:fork        # runs packages/foundry/test/fork/** with -vv console output
+```
+
+Fork test layout (`packages/foundry/test/fork/`):
+
+- `BaseAddresses.sol`: addresses, implementations and the pinned block.
+- `BaseForkTest.sol`: shared fork setup, typed contract handles and console helpers.
+- `interfaces/IUPGovernance.sol`: minimal interfaces for the governor, token and timelock.
+- `UPForkSetup.t.sol`: the fork is Base mainnet at the pinned block, and the DAO proxies and implementations are present.
+- `UPGovernanceWiring.t.sol`: governor/token/timelock identity and wiring, timelock roles, and a treasury snapshot.
+- `UPProposalCreation.t.sol`: proposal creation on the live governor.
+
+Console formatting helpers (`amount`, `timestamp`, `duration`) live in `packages/foundry/test/utils/LogFormat.sol`.
+
 ## Requirements
 
 Before you begin, you need to install the following tools:
@@ -27,6 +56,7 @@ Before you begin, you need to install the following tools:
 - [Node (>= v22.13.0)](https://nodejs.org/en/download/)
 - Yarn ([v1](https://classic.yarnpkg.com/en/docs/install/) or [v2+](https://yarnpkg.com/getting-started/install))
 - [Git](https://git-scm.com/downloads)
+- [Foundry](https://getfoundry.sh/) (`curl -L https://foundry.paradigm.xyz | bash && foundryup`)
 
 ## Quickstart
 
